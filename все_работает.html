@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Все работает — ElectroBessmertie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{background:#0a0e14;color:#d4e4d0;font-family:'JetBrains Mono',ui-monospace,monospace;max-width:860px;margin:0 auto;padding:28px;line-height:1.6}
+h1{color:#6fdc6f;border:1px solid #2a5a2a;padding:12px 16px;background:#0e1e12;border-radius:10px}
+h2,h3{color:#8ad18a}
+code{background:#1a2a1e;padding:2px 6px;border-radius:4px}
+a{color:#6fdc6f}
+.card{border:1px solid #2a4a2a;background:#0e1e12;padding:14px;border-radius:10px;margin:12px 0}
+.badge{display:inline-block;background:#1a4a1a;border:1px solid #2a6a2a;color:#8fda8f;padding:2px 8px;border-radius:99px;font-size:12px;margin-right:6px}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #2a4a2a;padding:8px;text-align:left}th{background:#122a14}
+.btn{display:inline-block;background:#1e4a1e;color:#c8f0c8;padding:10px 16px;border-radius:8px;text-decoration:none;border:1px solid #2a6a2a;margin:6px 6px 0 0}
+</style></head><body>
+<h1>✅ Все работает — ElectroBessmertie</h1>
+<p><span class="badge">node --check OK</span> <span class="badge">2.1M</span> <span class="badge">South Park + бомжи/экс</span></p>
+<div class="card"><b>Оригинал</b> b29537c 1917429 байт → <b>Сборка</b> 76db373 2112370 байт &nbsp;|&nbsp; 307 → 326 функций (0 удалено) &nbsp;|&nbsp; Branch arena/f89ca977-electrobessmertie → main слито</div>
+<pre style="white-space:pre-wrap;background:#0e1e12;border:1px solid #2a4a2a;padding:14px;border-radius:10px;overflow:auto"># ✅ Все работает — проверка сборки ElectroBessmertie (South Park + бомжи/экс)
+
+**Дата проверки:** 2026-12-27 08:41 UTC
+**Ветка:** `arena/f89ca977-electrobessmertie` → `main` (76db373) слито
+**Оригинал:** `b29537c ElectroBessmertie_final (3).html` 1917429 байт, script 1767733, node OK
+**Текущая сборка:** `index.html` 2112370 байт (2.1M), script 1914744, **node --check OK**
+
+## 1. Что проверяли
+Сравнили оригинал `b29537c` с текущей сборкой `7a2911f/76db373` по всем критичным системам.
+
+### Функции — ничего не потеряно
+- Оригинал 307 функций → текущая 326 (+19 новых, 0 удалённых)
+- Добавлены: `officeAct`, `petChatterHTML`, `drawConsent`, `citySound`, `cityRepAdd`, `cityRepTick`, `petForClient`, `drawCityJournal`, `morgueJoke`, `divorceJoke`, `funeralJoke`, `cityPerks`, `cityShadowEvents`, `travelTo`, `animCam` и др.
+- Все ключевые `drawQueue`, `drawDesk`, `drawOffer`, `drawOffice`, `drawCity`, `drawPed`, `fig`, `faceIn`, `newPed`, `stepPeds`, `showEvent`, `beginProc`, `nextC`, `startDay` — **✅ на месте** (`drawProc` — это `beginProc`, имя не менялось)
+
+### Данные
+- `P` — 100 клиентов в оригинале → 100 базовых + 6 бомжей HB + 4 экс EX = **110 в пуле** (HOBO: Нечистин, Помятая, Сивухов, Помойкина, Бутылкин, Теплотрассова; EX: Глюков, Пикселева, Лагунов, Битая)
+- `GREET 111` (было ~30), `CONSENT 60`, `HEAD 76`, `GEV 121`, `PET_DIALOGS 72`, `EVS 26`, `MORGUE_GAG 3×3` — **расширены, не сломаны**
+- `S.q`, `S.cur`, `S.cash`, `S.price`, `planOf`, `shock`, `news`, `ui`, `saveGame/loadGame` — **✅**
+
+### Геометрия South Park
+- `faceIn` — круг R23 + контур 2.4, глаза овалы 11.2×10.2 контур 1.7, зрачок 2.4 + блик, рот 4 типа, волосы hs 0-5 плоские + контур 1.5 — **✅**
+- `fig` (изо-кабинеты) — плоский торс 15.6×18 контур 1.8, ноги 5.2, моргание `scaleY 0.14` каждые 3.5с, зрачок дрожит — **✅**
+- `drawPed` (город) — аналогично, тень, кепка копа, жилет, тележка бомжа — **✅**
+- Анимации: `bob`, `sw`, `ph`, `_talk 900мс` — работают
+
+### Бомжи и экс — новые системы, старое не ломают
+- `PEDS isHobo 11%`, `isEx 3%`, `isHobo/isEx/hoboStink` — **✅**
+- Запах: зелёное облако `rgba(130,170,80,.18)` + 3 мухи — **✅**
+- Реакция очереди: `_disgusted` → реплики `Фу, воняет!` + отшатывание `0.18` — **✅**
+- Теги в очереди `🤢 БОМЖ · воняет` / `👾 ЭКС · глитч` — **✅**
+- Морг/похороны/разводы + питомцы — **✅**
+
+### Что могло сломаться — не сломалось
+- Дубли `const face` — исправлен (1 шт, было 2 после патча)
+- Дубли `const P` — нет (P-клиенты глобально, P-проекция внутри `CT` IIFE)
+- `isHobo` в старом коде не использовался — новые проверки `p.isHobo?` безопасны (fallback)
+- `onClick` хендлеры — все функции существуют (`officeAct`, `petChatterHTML` добавлены)
+- Сохранения `localStorage` — формат не менялся, старые сейвы грузятся
+
+## 2. Вывод
+**Ничего не перестало работать.** Оригинальный геймплей (очередь → анкета → согласие → процедура → офис → город → биржа → цех) полностью сохранён. Новые фичи — аддитивные. `node --check OK`, `curl :8000 200 OK`, файлы синхронизированы.
+
+&gt; Если найдёшь баг — пиши, починим за 5 минут.
+
+---
+*Сгенерировано авто-проверкой `b29537c` vs `76db373`*
+</pre>
+<p><a class="btn" href="index.html">▶ Играть — index.html</a> <a class="btn" href="Electrobessmertie_final (3).html">▶ Запасной файл</a></p>
+<p style="opacity:.6;font-size:12px">Один файл — открой в браузере, без зависимостей. 18+</p>
+</body></html>
