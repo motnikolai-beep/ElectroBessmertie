@@ -1141,7 +1141,7 @@ function renderInfo(){if(selInc){renderIncCard(selInc);return}const b=sel,el=$('
  <details class="hd"><summary>О месте</summary><div class="hb"><div class="bk"><small>Микроклимат</small>${b.m}</div><div class="bk"><small>Жизнь</small>${b.l}</div><div class="bk"><small>Смысл</small>${b.s}</div><div class="tl">${tl}</div></div></details>`;if(html!==_ri){_ri=html;el.innerHTML=html}}
 function setF(f){flt=f;renderDist();if(f){const d=DIST.find(x=>x.id===f),sx=(d.x+6-d.y-5)*TWc/2,sy=(d.x+6+d.y+5)*THc/2; const tz=Math.max(cam.z,1.25), tx=W/2-sx*tz, ty=H/2-sy*tz; animCam(tx,ty,tz,520);} else { const minX=-GH*16-40,maxX=GW*16+40,minY=-130,maxY=(GW+GH)*8+30; const tz=Math.min(W/(maxX-minX),(H-20)/(maxY-minY)); const tx=W/2-((minX+maxX)/2)*tz, ty=14+(-minY)*tz; animCam(tx,ty,tz,580); }}
 let _rd='',_ri='';function renderDist(){const repBar=(id)=>{const v=S.cityRep&&S.cityRep[id]||50; const col=v<30?'#ff6b7a':v<60?'#ffd36b':'#5df2b0'; return `<div style="height:4px;background:#222;border-radius:2px;margin-top:2px;overflow:hidden"><div style="width:${v}%;height:100%;background:${col}"></div></div><small style="color:${col}">${v}%</small>`};
-const html=`<button class="${!flt?'on':''}" onclick="CT.setF(null)">Весь город</button>`+DIST.map(d=>{const bs=Reg.all.filter(b=>b.dist===d.id),o=bs.filter(b=>b.isOpen(curH())).length;return `<button class="${flt===d.id?'on':''}" style="--c:${d.c}" onclick="CT.setF('${d.id}')">${d.n} <small>${o}/${bs.length}</small>${repBar(d.id)}</button>`}).join('')+`<div style="margin-top:6px;font-size:11px;color:#9fb2c4">Rival «СМЕРТЬ-ТЕХ»: ${Math.round(S.cityRival.prog)}% <div style="height:4px;background:#222;border-radius:2px"><div style="width:${Math.round(S.cityRival.prog)}%;height:100%;background:${S.cityRival.prog>70?'#ff6b7a':'#ff9be8'}"></div></div></div>`;if(html!==_rd){_rd=html;$('ctDist').innerHTML=html}}
+const html=`<button class="${!flt?'on':''}" onclick="CT.setF(null)">Весь город</button>`+DIST.map(d=>{const bs=Reg.all.filter(b=>b.dist===d.id),o=bs.filter(b=>b.isOpen(curH())).length;return `<button class="${flt===d.id?'on':''}" style="--c:${d.c}" onclick="CT.setF('${d.id}')">${d.n} <small>${o}/${bs.length}</small>${repBar(d.id)}</button>`}).join('')+`<div style="margin-top:6px;font-size:11px;color:#9fb2c4">Rival «СМЕРТЬ-ТЕХ»: ${Math.round(S.cityRival.prog)}% <div style="height:4px;background:#222;border-radius:2px"><div style="width:${Math.round(S.cityRival.prog)}%;height:100%;background:${S.cityRival.prog>70?'#ff6b7a':'#ff9be8'}"></div></div><div style="margin-top:4px;font-size:10px;color:#7d90a5">Бонусы >70: civic→−1 susp/день · media→+0.03⭐ · home→+1 viral · trade→+2RP · biz→+0.8% акций · out→+5k ₽</div></div>`;if(html!==_rd){_rd=html;$('ctDist').innerHTML=html}}
 function center(b){ travelTo(b,true); }
 function doSearch(){const q=$('ctQ').value.trim().toLowerCase();$('ctRes').innerHTML=q?Reg.all.filter(b=>b.n.toLowerCase().includes(q)).slice(0,6).map(b=>`<div onclick="CT.pick('${b.id}')">${b.i} ${b.n}</div>`).join(''):''}
 function pickId(id){const b=Reg.by[id]; if(!b) return; select(b); $('ctQ').value=''; $('ctRes').innerHTML=''}
@@ -1231,6 +1231,14 @@ city_crisis_media_buy:()=>{S.cash-=40000;S.susp=Math.max(0,S.susp-4);cityRepAdd(
 city_crisis_media_sue:()=>{S.cash-=25000;S.susp=Math.max(0,S.susp-6);S.rate=Math.max(1,S.rate-.1);cityRepAdd('media',10);return"-25k ₽, подозрение −6, −0.1⭐, media+10";},
 city_crisis_rival_leak:()=>{S.cash-=30000;S.cityRival.prog=Math.max(0,S.cityRival.prog-20);S.cityRival.cash=Math.max(0,S.cityRival.cash-600000);cityRepAdd('media',8);return"-30k ₽, rival −20%, media+8";},
 city_crisis_rival_hire:()=>{S.cash-=60000;S.rp+=12;S.cityRival.prog=Math.max(0,S.cityRival.prog-15);return"-60k ₽, +12 RP, rival −15%";},
+city_mid_police_paper:()=>{S.cash-=15000;S.susp=Math.max(0,S.susp-7);cityRepAdd('civic',6);S.cityQ.flags.midPolicePaper=1;return"-15k ₽, подозрение −7, civic+6";},
+city_mid_police_pay:()=>{S.cash-=25000;S.susp=Math.max(0,S.susp-10);cityRepAdd('civic',-4);S.cityQ.flags.midPolicePay=1;return"-25k ₽, подозрение −10, civic−4";},
+city_mid_hosp_blog:()=>{S.susp+=2;cityRepAdd('media',15);S.viral+=2;S.cityQ.flags.midHospBlog=1;return"подозрение +2, media+15, viral+2";},
+city_mid_hosp_queue:()=>{S.susp=Math.max(0,S.susp-2);cityRepAdd('home',8);cityRepAdd('media',-6);S.cityQ.flags.midHospQueue=1;return"подозрение −2, home+8, media−6";},
+city_mid_fire_hero:()=>{S.cash-=12000;cityRepAdd('media',10);cityRepAdd('civic',6);S.rate=Math.min(5,S.rate+.1);S.cityQ.flags.midFireHero=1;return"-12k ₽, media+10 civic+6, +0.1⭐";},
+city_mid_fire_quiet:()=>{cityRepAdd('civic',3);S.cityQ.flags.midFireQuiet=1;return"civic+3";},
+city_mid_bakery_free:()=>{cityRepAdd('trade',12);cityRepAdd('home',6);S.rate=Math.min(5,S.rate+.1);S.cityQ.flags.midBakeryFree=1;return"trade+12 home+6 +0.1⭐";},
+city_mid_bakery_paid:()=>{S.cash+=6000;S.cityQ.flags.midBakeryPaid=1;return"+6k ₽";},
 none:()=>""};
 const DLGS={
 act1:{t:"Акт I · Знакомство",l:[["narr","Подвал на Партизанской. Запах сырости, озона и надежды. На стене — вывеска «Вечность по тарифу», слегка кривая."],["prof","Коллега! Знакомьтесь: «Говорящий Шаблон» — моё лучшее изобретение. Оцифровывает душу за двадцать минут."],["you","Оцифровывает… или имитирует?"],["prof","Мы не произносим слово «имитирует» при клиентах. Оно плохо влияет на конверсию."],["lar","На счету сто пятьдесят тысяч. План первого дня — около двухсот. Клиенты платят заранее: вечность, знаете ли, не терпит рассрочки."],["cloud","Здравствуйте! Я — «Облако». Я отлично умею вежливо отвечать на вопросы, на которые не знаю ответа."]],q:"С чего начнёте?",o:[["Изучить анкеты клиентов","prep",["prof","Правильно. Анкета — это почти душа, только с пунктом «судимость»."]],["Договориться о ценах","prices",["lar","Люблю директоров, которые начинают с чисел."]],["Проверить розетки","sockets",["cloud","Розетки в порядке. Две из трёх. Остальное — «особенности ландшафта»."]]]},
@@ -1303,6 +1311,10 @@ e_final_city_mix:{t:"Эпилог · Город как он есть",l:[["major
 cq_crisis_civic:{t:"Кризис · Район недоволен",l:[["mayer","Civic-район кипит. Проверки каждый день, люди шепчутся."],["insp","Подозрение растёт на +1% каждый день, пока не исправите."],["you","А как исправить?"],["mayer","Дайте 80к на «благоустройство» или идите к прессе и оправдывайтесь."]],q:"Платите или говорите?",o:[["Заплатить 80к","city_crisis_pay",["mayer","Принято. Репутация civic +15, подозрение −5."]],["Пойти в «Вестник»","city_crisis_press",["pr","Репортаж вышел: media +10, civic +5, но подозрение +4."]]]},
 cq_crisis_home:{t:"Кризис · Двор против",l:[["narr","В жилом районе собрали подписи: «Бессмертие — не для нас». Двор опустел."],["doc","Home-репутация упала. Клиентов завтра −2."],["you","Нужно вернуть доверие."]],q:"Как возвращаем?",o:[["Раздать листовки (10k)","city_crisis_home_leaf",["doc","Двор потеплел: home +12, +1 клиент."]],["Устроить праздник во дворе (35k)","city_crisis_home_fest",["valer","Шашлык и котлеты помирили всех: home +18, rate +0.1"]]]},
 cq_crisis_media:{t:"Кризис · Таблоид клюёт",l:[["pr","«Искра» пишет: «ЭлектроБессмертие — пирамида?». Тираж разошёлся."],["you","Опровергаем?"],["pr","Можно купить эфир за 40к или подать в суд за 25к."]],q:"Ваш ход?",o:[["Купить эфир 40к","city_crisis_media_buy",["pr","Эфир куплен: media +14, подозрение −4"]],["Подать в суд 25к","city_crisis_media_sue",["law","Суд выигран: media +10, подозрение −6, но -0.1 ⭐"]]]},
+cq_mid_police:{t:"Участок · Расследование",l:[["major","Областники запросили ваши договоры. Тот сержант, что отказался — дал показания."],["you","Но мы же честно?"],["major","Честно — это когда есть бумажка. Нет бумажки — есть подозрение +6."]],q:"Что делаем?",o:[["Ищем бумажку (15k)","city_mid_police_paper",["major","Бумажка нашлась. Подозрение −7, civic +6"]],["Платим «за скорость» (25k)","city_mid_police_pay",["major","Скорость — наше всё. Подозрение −10, civic −4"]]]},
+cq_mid_hosp:{t:"Больница · Палата люкс",l:[["doc","У нас пациент — блогер-миллионник. Хочет «вечность без очереди» и пост в инсте."],["you","Цена?"],["doc","Бесплатно, но даст media +15 и viral +2. Откажешь — home +8, но media −6."]],q:"Берём блогера?",o:[["Берём, пусть постит","city_mid_hosp_blog",["doc","Пост взлетел: media +15, viral +2, подозрение +2"]],["Отказываем — очередь для всех","city_mid_hosp_queue",["doc","Двор уважил: home +8, media −6, подозрение −2"]]]},
+cq_mid_fire:{t:"Пожарка · Герой дня",l:[["chief","Твой сотрудник вынес кота из огня. Пресса хочет героя."],["you","Даём интервью?"],["chief","Да — media +10, rate +0.1, но пожарные попросят 12k на корм Барсику."]],q:"Геройствуем?",o:[["Даём героя (12k)","city_mid_fire_hero",["chief","Барсик сыт, город в восторге: media+10, civic+6"]],["Тихо, без шуму","city_mid_fire_quiet",["chief","Тихо так тихо. civic +3, без затрат."]]]},
+cq_mid_bakery:{t:"Бургерная · Звезда Мишлена",l:[["valer","К нам едет критик. Если дадим «Вечное комбо» бесплатно — trade +12, rate +0.1."],["you","А если платно?"],["valer","Тогда +6k ₽, но без бонуса. Критик запомнит жадность."]],q:"Кормим критика?",o:[["Бесплатно, от души","city_mid_bakery_free",["valer","Критик плачет: trade+12, home+6, rate+0.1"]],["По прайсу","city_mid_bakery_paid",["valer","Критик кивнул: +6k ₽, без бонусов."]]]},
 cq_crisis_rival:{t:"Кризис · Конкурент наступает",l:[["rival","Мы открываем башню через дорогу. Цены ниже на 20%. Клиенты уходят."],["lar","Rival-прогресс уже 70%. Если не ответите — −2 клиента завтра."],["chair","Нужен ход."]],q:"Контратака?",o:[["Слить компромат (30k)","city_crisis_rival_leak",["rival","Удар ниже пояса, но эффективно: rival −20%, ваш media +8"]],["Переманить их инженера (60k)","city_crisis_rival_hire",["prof","Инженер у нас: +12 RP, rival −15%"]]]}};
 const DLG=(()=>{const D={q:[],cur:null,i:0,tm:null,cb:null};
 D.play=(ids,cb)=>{const list=(Array.isArray(ids)?ids:[ids]).filter(id=>DLGS[id]);if(!list.length){cb&&cb();return}D.q.push({ids:list,cb});if(!D.cur)D.next()};
@@ -1336,6 +1348,10 @@ const CITYQ = (()=> {
     {id:'cq_bunker2', need:()=> (S.cityQ.flags.bunkerWifi||S.cityQ.flags.bunkerSecret) && S.day>=10 && !S.cityQ.seen.cq_bunker2},
     {id:'cq_mayor1', need:()=> (S.cityVis.hall||0) && S.day>=6 && !S.cityQ.seen.cq_mayor1},
     {id:'cq_mayor2', need:()=> (S.cityQ.flags.mayorDeal||S.cityQ.flags.mayorExpose) && S.day>=12 && !S.cityQ.seen.cq_mayor2},
+    {id:'cq_mid_police', need:()=> S.day>=11 && (S.cityQ.flags.policeBribe||S.cityQ.flags.policeHonor) && !S.cityQ.seen.cq_mid_police},
+    {id:'cq_mid_hosp', need:()=> S.day>=13 && (S.cityQ.flags.hospDeal||S.cityQ.flags.hospRefuse) && !S.cityQ.seen.cq_mid_hosp},
+    {id:'cq_mid_fire', need:()=> S.day>=14 && (S.cityQ.flags.fireHelp||S.cityQ.flags.fireIgnore) && !S.cityQ.seen.cq_mid_fire},
+    {id:'cq_mid_bakery', need:()=> S.day>=16 && (S.cityQ.flags.bakeryFranch||S.cityQ.flags.bakeryEat) && !S.cityQ.seen.cq_mid_bakery},
   ];
   Q.check = ()=> {
     if(!S.started||!S.cityQ) return;
@@ -1390,8 +1406,24 @@ function cityRepTick(){
   if(S.cityRep.home < 30 && !S.cityQ.seen.cq_crisis_home) { S.cityQ.seen.cq_crisis_home=1; DLG.play('cq_crisis_home'); }
   if(S.cityRep.media < 32 && !S.cityQ.seen.cq_crisis_media) { S.cityQ.seen.cq_crisis_media=1; DLG.play('cq_crisis_media'); }
 }
+
+function cityPerks(){
+  if(!S.cityRep) return;
+  // give daily bonuses based on rep >70
+  let msgs=[];
+  if(S.cityRep.civic>72){ S.susp=Math.max(0,S.susp-1); msgs.push("civic бонус: подозрение −1"); }
+  if(S.cityRep.media>70){ S.rate=Math.min(5,S.rate+0.03); msgs.push("media бонус: +0.03 ⭐"); }
+  if(S.cityRep.home>70){ S.viral++; msgs.push("home бонус: +1 клиент завтра"); }
+  if(S.cityRep.trade>70){ S.rp+=2; msgs.push("trade бонус: +2 RP"); }
+  if(S.cityRep.biz>68){ S.price=Math.max(0.3,S.price*1.008); msgs.push("biz бонус: акции +0.8%"); }
+  if(S.cityRep.out>70){ S.cash+=5000; msgs.push("out бонус: +5k ₽ теневых"); }
+  if(msgs.length) toast(`🏙 <b>Районы благодарят:</b><br>${msgs.join(' · ')}`);
+}
 // expose globally
 window.cityRepAdd = cityRepAdd;
+window.cityPerks = cityPerks;
+window.cityRepTick = cityRepTick;
+
 
 
 /* ============ ЦЕХ: КУХНЯ · ПРОЩАНИЕ · ПАРТНЁРЫ ============ */
@@ -1853,7 +1885,7 @@ function drawBg(c,T){const g=c.getContext('2d'),w=innerWidth,h=innerHeight,d=MBG
 function menuInit(){let go2=null;try{go2=sessionStorage.getItem('eb_goto');sessionStorage.removeItem('eb_goto')}catch(e){}if(go2==='new'){NG.step=0;openMenu('new')}else openMenu('main');setInterval(()=>{const e=$('msub');if(e&&!S.started)e.textContent=rnd(SLG)},4500)}
 /* день */
 const planOf=()=>Math.round(CAMP.planBase(S.day)*(DIFF[S.diff].plan||1)*(1-Math.min(.3,sk$('plan')))/1000)*1000;
-function startDay(){S.t=0;ENV.dawn();if(typeof dqInit==='function')setTimeout(dqInit,0);try{if(typeof CITYQ!=='undefined') setTimeout(()=>CITYQ.onDay(), 800);}catch(e){} try{cityRepTick(); if(S.cityRep.civic<30) S.susp=Math.min(99,S.susp+1);}catch(e){} try{if(S.cityRival) S.cityRival.prog=Math.min(100,(S.cityRival.cash/6000000)*100);}catch(e){}if(S.pk&&S.pk.viral)S.viral+=S.pk.viral;if(S.started)saveGame();if(typeof ISO!=='undefined')ISO.extra=0;if(S.decor.plant)S.susp=Math.max(0,S.susp-1);if(S.decor.neon)S.viral++;if(S.proj&&S.proj.bill&&Math.random()<.5)S.viral++;if(Math.random()<sk$('viral'))S.viral++;if(S.decor.sound)S.susp=Math.max(0,S.susp-1);if(S.decor.art)S.rate=Math.min(5,S.rate+.05);if(S.decor.bar)shock(.5);if(sk$('stock'))shock(sk$('stock'));if(S.decor.aqua)news('Аквариум с цифровыми рыбками стал мемом: инвесторы фотографируют его для сторис.',1);S.sh={rev:0,n:0,lost:0,rp:0};const f=fx(),pool=P.filter(p=>!S.used.has(p.id));if(pool.length<f.cap+3)S.used.clear();
+function startDay(){S.t=0;ENV.dawn();if(typeof dqInit==='function')setTimeout(dqInit,0);try{if(typeof CITYQ!=='undefined') setTimeout(()=>CITYQ.onDay(), 800);}catch(e){} try{cityRepTick(); if(S.cityRep.civic<30) S.susp=Math.min(99,S.susp+1); cityPerks();}catch(e){} try{if(S.cityRival) S.cityRival.prog=Math.min(100,(S.cityRival.cash/6000000)*100);}catch(e){}if(S.pk&&S.pk.viral)S.viral+=S.pk.viral;if(S.started)saveGame();if(typeof ISO!=='undefined')ISO.extra=0;if(S.decor.plant)S.susp=Math.max(0,S.susp-1);if(S.decor.neon)S.viral++;if(S.proj&&S.proj.bill&&Math.random()<.5)S.viral++;if(Math.random()<sk$('viral'))S.viral++;if(S.decor.sound)S.susp=Math.max(0,S.susp-1);if(S.decor.art)S.rate=Math.min(5,S.rate+.05);if(S.decor.bar)shock(.5);if(sk$('stock'))shock(sk$('stock'));if(S.decor.aqua)news('Аквариум с цифровыми рыбками стал мемом: инвесторы фотографируют его для сторис.',1);S.sh={rev:0,n:0,lost:0,rp:0};const f=fx(),pool=P.filter(p=>!S.used.has(p.id));if(pool.length<f.cap+3)S.used.clear();
  const pl=P.filter(p=>!S.used.has(p.id)),cr=pl.filter(p=>p.crim),ok=pl.filter(p=>!p.crim),list=[];
  for(let i=0;i<Math.min(2,cr.length);i++)list.push(cr.splice(Math.floor(Math.random()*cr.length),1)[0]);
  while(list.length<f.cap&&ok.length)list.push(ok.splice(Math.floor(Math.random()*ok.length),1)[0]);
