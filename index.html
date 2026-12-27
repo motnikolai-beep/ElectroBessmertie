@@ -772,7 +772,15 @@ function cExtra(b,t){const Hp=b.f*12,z=cam.z,id=b.id,cx=b.x+b.w/2,cy=b.y+b.dp/2;
  else if(id==='exchange'){const q0=P(b.x+.15,b.y+b.dp,Hp),q1=P(b.x+b.w-.15,b.y+b.dp,Hp),q2=P(cx,b.y+b.dp,Hp+12);poly([q0,q1,q2],'#d8ccb0','#8a7e64')}
  else if(id==='school'){const q=P(b.x+.5,b.y+.5,Hp),q2=P(b.x+.5,b.y+.5,Hp+18);ctx.strokeStyle='#ddd';ctx.lineWidth=1.2*z;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q2[0],q2[1]);ctx.stroke();ctx.fillStyle='#f0c030';ctx.fillRect(q2[0],q2[1],9*z,5*z)}}
 function parkTrees(b,t){const z=cam.z;for(let i=0;i<7;i++){const tx=b.x+.5+((i*37)%10)/10*(b.w-1),ty=b.y+.5+((i*53)%10)/10*(b.dp-1),q=P(tx,ty,0);ctx.fillStyle='#4a2f1a';ctx.fillRect(q[0]-1.2*z,q[1]-9*z,2.4*z,9*z);ctx.fillStyle='#2a7a3a';ctx.beginPath();ctx.arc(q[0],q[1]-13*z,8*z,0,7);ctx.fill();ctx.fillStyle='#3a9a4a';ctx.beginPath();ctx.arc(q[0]-2*z,q[1]-15*z,5*z,0,7);ctx.fill();if(wxc()==='snow'){ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(q[0],q[1]-19*z,6*z,2.5*z,0,0,7);ctx.fill()}}}
-function cbuild(b,mxp,al,t){cSetP(b);if(b.id==='park'){parkTrees(b,t);return}ctx.globalAlpha=1;cface(CI.fac,CBAKE.fr[b.id+'L'],b,'L',al);cface(CI.fac,CBAKE.fr[b.id+'R'],b,'R',al);croof(CI.roof,CBAKE.rr[b.id],b,al);{const Wx=ISO.w;if(Wx&&Wx.snow>.15){ctx.fillStyle='rgba(246,249,253,'+Math.min(.85,Wx.snow*.8)+')';ctx.beginPath();b._p[0].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill()}}if(al>.5)cExtra(b,t)}
+function cbuild(b,mxp,al,t){cSetP(b);if(b.id==='park'){parkTrees(b,t);return}ctx.globalAlpha=1;cface(CI.fac,CBAKE.fr[b.id+'L'],b,'L',al);cface(CI.fac,CBAKE.fr[b.id+'R'],b,'R',al);croof(CI.roof,CBAKE.rr[b.id],b,al);{const Wx=ISO.w;if(Wx&&Wx.snow>.15){ctx.fillStyle='rgba(246,249,253,'+Math.min(.85,Wx.snow*.8)+')';ctx.beginPath();b._p[0].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill()}}
+ // rep aura
+ if(S.cityRep && S.cityRep[b.dist]>=70 && al>0.5 && !GQ.low){
+   const v=S.cityRep[b.dist]; ctx.fillStyle=`rgba(93,242,176,${0.06+(v-70)*0.008})`; ctx.beginPath(); b._p[0].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.fill();
+ }
+ if(S.cityRep && S.cityRep[b.dist]<=30 && al>0.5){
+   ctx.fillStyle='rgba(255,107,122,0.10)'; ctx.beginPath(); b._p[0].forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])); ctx.closePath(); ctx.fill();
+ }
+ if(al>.5)cExtra(b,t)}
 
 /* ============ ТРАНСПОРТ И ПРОХОЖИЕ ============ */
 const CTYPES={sedan:{L:.75,W:.36,h:4.5,v:2.3,w:60,cols:['#c0392b','#2980b9','#27ae60','#8e44ad','#d0d3d4','#2c3e50','#e67e22','#16a085']},taxi:{L:.75,W:.36,h:4.5,v:2.2,w:12,cols:['#f1c40f']},bus:{L:1.7,W:.42,h:7,v:1.5,w:8,cols:['#2ecc71','#3498db']},truck:{L:1.3,W:.42,h:7,v:1.7,w:8,cols:['#e67e22','#7f8c8d','#c0392b']},police:{L:.75,W:.36,h:4.5,v:3,w:5,cols:['#ecf0f1']},amb:{L:.95,W:.4,h:6,v:3.2,w:4,cols:['#ffffff']},fire:{L:1.4,W:.42,h:7,v:2.8,w:2,cols:['#c0392b']},limo:{L:1.1,W:.36,h:4.5,v:2.2,w:4,cols:['#14181e']},bike:{L:.46,W:.2,h:2.2,v:1.9,w:10,cols:['#ff6b6b','#feca57','#48dbfb','#1dd1a1','#5f27cd']},scooter:{L:.42,W:.18,h:2.5,v:2.0,w:12,cols:['#00d2d3','#ff9ff3','#feca57']},tram:{L:2.1,W:.44,h:5.5,v:1.55,w:6,cols:['#e74c3c','#f1c40f']}};
@@ -1026,14 +1034,14 @@ const done=(k)=>S.cityDone[k]!==undefined?S.cityDone[k]:-99,cdOk=(k,cd)=>S.day-d
 const ACT={
 exchange:[{n:'📈 Открыть биржу',d:'экран «Биржа» вашей игры',c:0,fn:()=>{go('market')}}],
 tower:[{n:'🚪 Войти в здание',d:'изометрический вид вашей компании',c:0,fn:()=>{go('iso')}}],
-bank:[{n:'💳 Взять кредит',d:'+100 000 ₽ сейчас, вернуть 118 000 ₽ за 5 дней',c:0,ok:()=>!S.loan,fn:()=>{S.cash+=100000;S.loan={amt:118000,due:S.day+5};toast('🏦 Кредит одобрен: +100 000 ₽. Вернуть 118 000 ₽ до дня '+S.loan.due)}},{n:'✅ Погасить кредит',d:'закрыть долг досрочно',c:0,ok:()=>S.loan&&S.cash>=S.loan.amt,fn:()=>{S.cash-=S.loan.amt;S.loan=null;bump('loanPaid');toast('🏦 Долг погашен. Банк «Вольт» вас помнит и любит.')}}],
+bank:[{n:'💳 Взять кредит',d:'+100 000 ₽ сейчас, вернуть 118 000 ₽ за 5 дней',c:0,ok:()=>!S.loan,fn:()=>{S.cash+=100000;S.loan={amt:118000,due:S.day+5};toast('🏦 Кредит одобрен: +100 000 ₽. Вернуть 118 000 ₽ до дня '+S.loan.due)}},{n:'✅ Погасить кредит',d:'закрыть долг досрочно',c:0,ok:()=>S.loan&&S.cash>=S.loan.amt,fn:()=>{S.cash-=S.loan.amt;S.loan=null;bump('loanPaid');toast('🏦 Долг погашен. Банк «Вольт» вас помнит и любит.')}},{n:'💸 Слить депозит rival',d:'rival −8%, biz +3',c:40000,cd:3,fn:()=>{S.cityRival.prog=Math.max(0,S.cityRival.prog-8);cityRepAdd('biz',3);toast('💸 Финансовый удар: rival −8%, biz +3')}}],
 brokers:[{n:'📊 Купить «аналитику»',d:'акции +2%',c:12000,cd:1,fn:()=>{shock(2);toast('📊 «Эксперты» рекомендуют покупать. Вас.')}}],
 cowork:[{n:'🧑‍💻 Нанять фрилансера',d:'+15 RP',c:12000,cd:1,fn:()=>{S.rp+=15}}],
 office:[{n:'🗂 Снять переговорку',d:'+0,1 ⭐, +4 RP',c:9000,cd:1,fn:()=>{S.rate=Math.min(5,S.rate+.1);S.rp+=4}}],
 daily:[{n:'🎙 Дать интервью',d:'+0,2 ⭐',c:18000,cd:1,fn:()=>{S.rate=Math.min(5,S.rate+.2)}}],
 tabloid:[{n:'🗞 Заказать «слух»',d:'акции +3%, подозрение +3',c:15000,cd:1,fn:()=>{shock(3);S.susp+=3}}],
 radio:[{n:'📻 Купить эфир',d:'+2 клиента завтра',c:25000,cd:1,fn:()=>{S.viral+=2}}],
-agency:[{n:'📣 Рекламная кампания',d:'+3 клиента завтра, акции +1%',c:30000,cd:1,fn:()=>{S.viral+=3;shock(1)}}],
+agency:[{n:'📣 Рекламная кампания',d:'+3 клиента завтра, акции +1%',c:30000,cd:1,fn:()=>{S.viral+=3;shock(1)}},{n:'🎯 Анти-реклама конкурента',d:'rival −10%, media +4, подозрение +2',c:35000,cd:2,fn:()=>{S.cityRival.prog=Math.max(0,S.cityRival.prog-10);cityRepAdd('media',4);S.susp+=2;toast('🎯 Конкурент в грязи: rival −10%, media +4')}}],
 kiosk:[{n:'🧾 Читать заголовки',d:'свежие новости города',c:0,cd:0,fn:()=>{pushNews(rnd(HEAD));toast('🧾 '+rnd(HEAD))}}],
 police:[{n:'🚓 «Штраф доверия»',d:'подозрение −12, 25% риск что сержант — честный',c:28000,cd:3,fn:()=>{if(Math.random()<.25){S.susp+=8;S.rate=Math.max(1,S.rate-.3);toast('🚓 Сержант оказался принципиальным. Скандал! «Взяток не беру — только кофе»')}else{S.susp=Math.max(0,S.susp-12);toast('🚓 Вопросов больше нет. Дежурный даже предложил пончики.')}}},{n:'🍩 Пончики для дежурки',d:'+0,15 ⭐, −5% подозрения',c:9000,cd:2,fn:()=>{S.rate=Math.min(5,S.rate+.15);S.susp=Math.max(0,S.susp-2);toast('🍩 Пончики зашли: «Вы — свои!» +0,15 ⭐')}}],
 court:[{n:'⚖ Нанять адвоката',d:'подозрение −20',c:45000,cd:5,fn:()=>{S.susp=Math.max(0,S.susp-20)}}],
@@ -1051,7 +1059,7 @@ dump:[{n:'♻ Порыться на свалке',d:'находка: RP, но р
 workshop:[{n:'🔧 Заказать самоделку',d:'+10 RP',c:9000,cd:1,fn:()=>{S.rp+=10}}],
 port:[{n:'🚉 Заказать оборудование',d:'+12 RP',c:25000,cd:1,fn:()=>{S.rp+=12}}],
 club:[{n:'🪩 Вечеринка-промо',d:'+3 клиента, акции +1,5%, подозрение +2',c:40000,cd:2,fn:()=>{S.viral+=3;shock(1.5);S.susp+=2}}],
-bunker:[{n:'🔥 Урна с Wi-Fi',d:'+18 000 ₽, +0,05 ⭐',c:0,cd:1,fn:()=>{S.cash+=18000;S.rate=Math.min(5,S.rate+.05);toast('🔥 Урна с Wi-Fi: «Ваш дед теперь раздаёт интернет» +18 000 ₽')}},{n:'🕳 Тайный заказ',d:'+120 000 ₽, подозрение +8',c:0,cd:3,fn:()=>{S.cash+=120000;S.susp+=8;bump('bunker');toast('🕳 Тайный заказ от крематория: «Нужен пепел для удобрений» +120k, но подозрение +8')}}]};
+bunker:[{n:'🔥 Урна с Wi-Fi',d:'+18 000 ₽, +0,05 ⭐',c:0,cd:1,fn:()=>{S.cash+=18000;S.rate=Math.min(5,S.rate+.05);toast('🔥 Урна с Wi-Fi: «Ваш дед теперь раздаёт интернет» +18 000 ₽')}},{n:'🕳 Тайный заказ',d:'+120 000 ₽, подозрение +8',c:0,cd:3,fn:()=>{S.cash+=120000;S.susp+=8;bump('bunker');toast('🕳 Тайный заказ от крематория: «Нужен пепел для удобрений» +120k, но подозрение +8')}},{n:'🕯 Тёплый свет для своих',d:'rival −12%, home +5',c:22000,cd:2,fn:()=>{S.cityRival.prog=Math.max(0,S.cityRival.prog-12);S.cityRival.cash=Math.max(0,S.cityRival.cash-400000);cityRepAdd('home',5);toast('🕯 Акция «Тёплый свет»: rival −12%, home +5')}}]};
 function can(b,a,i){const open=b.isOpen(curH());return open&&S.cash>=(a.c||0)&&(!a.ok||a.ok())&&cdOk(b.id+i,a.cd||0)}
 function act(id,i){const b=Reg.by[id],a=ACT[id][i];if(!can(b,a,i))return;S.cash-=a.c||0;if(a.cd!==undefined)S.cityDone[id+i]=S.day;a.fn();if(id!=='tower'&&id!=='exchange'&&a.n.indexOf('Читать')<0)bump('cityAct');try{if(typeof CITYQ!=='undefined')CITYQ.onAct(id);}catch(e){}vib(20);beep(600,.08,'triangle');ui();renderInfo()}
 function buy(id,i){const b=Reg.by[id],s=b.stalls[i],price=Math.round(s[1]*(1+.08*Math.sin(S.day*1.7+s[0].length))),left=s[2]-(S.cityStock[id+i]||0);if(!b.isOpen(curH())||S.cash<price||left<=0)return;S.cash-=price;S.cityStock[id+i]=(S.cityStock[id+i]||0)+1;const rp=Math.max(1,Math.round(price/900));S.rp+=rp;let t=`🛒 ${s[0]}: −${fmt(price)} ₽, +${rp} RP`;if(id==='tech2'&&Math.random()<.2){S.susp+=4;t+=' · «краденое»: подозрение +4'}toast(t);bump('cityAct');vib(15);ui();renderInfo()}
@@ -1308,6 +1316,12 @@ cq_finale_bunker:{t:"Финал · Тёплый свет",l:()=>{const f=S.cityQ
 e_final_city_honest:{t:"Эпилог · Город честных",l:[["major","Город запомнил вас честным. Редкость."],["valer","Котлеты тоже честны — они не врут, они горят."],["ignat","Тёплый свет горит для всех одинаково."]]}, 
 e_final_city_shadow:{t:"Эпилог · Город теней",l:[["major","Город запомнил ваши сделки. Тихо, но помнит."],["mayer","Бюджет освоен, разрешения выданы. Все довольны. Почти."],["ignat","Пепел лёг ровно. Как и деньги."]]}, 
 e_final_city_mix:{t:"Эпилог · Город как он есть",l:[["major","Вы были разным. Как и город."],["doc","Кто-то выжил, кто-то — в облаке. Статистика."]]},
+e_final_utopia:{t:"Эпилог · Утопия 70%",l:[["mayer","Средний рейтинг 70%! Город сияет. Вы — мэр теневой."],["valer","Котлеты бесплатны для детей. Бургерная — храм."],["ignat","Тёплый свет теперь холодный — вы победили смерть честно."],["cloud","Я учу детей правде. Это сложнее вечности."]]},
+e_final_rival_win:{t:"Эпилог · Башня напротив",l:[["rival","Мы построили башню выше. Ваши клиенты — наши. «СМЕРТЬ-ТЕХ» победила."],["chair","Совет продал вас за акции конкурента. Бизнес есть бизнес."],["major","Мы теперь охраняем их."]],},
+e_final_civic_fall:{t:"Эпилог · Бунт района",l:[["mayer","Служебный район рухнул. Проверки каждый день, взятки не помогают."],["insp","Дело №228. Вы — в розыске. Башня опечатана."],["cloud","Я остался в облаке. Вас там нет."]]},
+e_final_media_star:{t:"Эпилог · Звезда эфира",l:[["pr","Вы — звезда медиа! Каждый заголовок — ваш."],["rival","Ненавижу, но уважаю. Вы купили эфир навсегда."],["chair","Акции +200% на хайпе."]]},
+e_final_trade_empire:{t:"Эпилог · Империя котлеты",l:[["valer","Франшиза в каждом доме! Вечное комбо — валюта города."],["doc","Пациенты едят котлеты вместо таблеток. Помогает."],["mayer","Город пахнет луком и победой."]]},
+e_final_out_lord:{t:"Эпилог · Король окраины",l:[["ignat","Окраина ваша. Пепел — золото, урны — валюта."],["major","Мы туда не ездим. Там ваши правила."],["cloud","Тени окраины шепчут ваше имя."]]},
 cq_crisis_civic:{t:"Кризис · Район недоволен",l:[["mayer","Civic-район кипит. Проверки каждый день, люди шепчутся."],["insp","Подозрение растёт на +1% каждый день, пока не исправите."],["you","А как исправить?"],["mayer","Дайте 80к на «благоустройство» или идите к прессе и оправдывайтесь."]],q:"Платите или говорите?",o:[["Заплатить 80к","city_crisis_pay",["mayer","Принято. Репутация civic +15, подозрение −5."]],["Пойти в «Вестник»","city_crisis_press",["pr","Репортаж вышел: media +10, civic +5, но подозрение +4."]]]},
 cq_crisis_home:{t:"Кризис · Двор против",l:[["narr","В жилом районе собрали подписи: «Бессмертие — не для нас». Двор опустел."],["doc","Home-репутация упала. Клиентов завтра −2."],["you","Нужно вернуть доверие."]],q:"Как возвращаем?",o:[["Раздать листовки (10k)","city_crisis_home_leaf",["doc","Двор потеплел: home +12, +1 клиент."]],["Устроить праздник во дворе (35k)","city_crisis_home_fest",["valer","Шашлык и котлеты помирили всех: home +18, rate +0.1"]]]},
 cq_crisis_media:{t:"Кризис · Таблоид клюёт",l:[["pr","«Искра» пишет: «ЭлектроБессмертие — пирамида?». Тираж разошёлся."],["you","Опровергаем?"],["pr","Можно купить эфир за 40к или подать в суд за 25к."]],q:"Ваш ход?",o:[["Купить эфир 40к","city_crisis_media_buy",["pr","Эфир куплен: media +14, подозрение −4"]],["Подать в суд 25к","city_crisis_media_sue",["law","Суд выигран: media +10, подозрение −6, но -0.1 ⭐"]]]},
@@ -1627,9 +1641,10 @@ function drawCityJournal(){
     html+=`<div style="background:#14202e;border-radius:8px;padding:6px;text-align:center;border-left:3px solid ${col}"><div style="font-size:11px;color:#7d90a5">${dist}</div><b style="color:${col}">${v}%</b></div>`;
   }
   html+=`</div><div class="mut" style="font-size:11px;margin-top:6px">Rival: ${Math.round(rival.prog)}% · ${rival.prog>70?'🔴 опасно':rival.prog>40?'🟡 наступает':'🟢 сдерживается'}</div>`;
+  const endings = ["e_final_utopia","e_final_rival_win","e_final_civic_fall","e_final_media_star","e_final_trade_empire","e_final_out_lord"]; const seenEnd = endings.filter(k=>S.camp&&S.camp.seen[k]); let endHtml = seenEnd.length? `<div style="margin-top:6px"><b>Открытые финалы (${seenEnd.length}/6):</b><br><span class="mut">${seenEnd.map(k=>DLGS[k].t).join(" · ")}</span></div>` : `<div class="mut" style="margin-top:6px;font-size:11px">Финалов 6: утопия>70avg, rival>80, civic<30, media≥70, trade+франшиза, out-лорд — открой их выборами.</div>`;
   const log = Object.keys(S.cityQ.seen||{}).filter(k=>k.startsWith('cq_')).map(k=> DLGS[k]?.t || k);
   if(log.length) html+=`<div style="margin-top:8px;font-size:12px"><b>Хроника веток (${log.length}):</b><br><span class="mut">${log.join(' · ')}</span></div>`;
-  html+=`</div>`;
+  html+=endHtml+`</div>`;
   return html;
 }
 function drawCamp(){const el=$('p_camp');if(!el||!S.started)return;CAMP.init();const a=CAMP.cur(),dm=DAYS[S.day],next=[6,12,18,24,30].find(d=>d>=S.day),stars=Object.values(S.camp.stars).reduce((x,y)=>x+y,0);
@@ -2122,8 +2137,16 @@ function buyoutOffer(){const f=fx(),amt=Math.round(mcap()*(1.25+.06*S.offerN+.04
  wv('buy',`<div class="ev"><h3 style="margin-top:0;color:var(--gd)">💼 Предложение о выкупе</h3><p>Холдинг «Вечность Групп» предлагает выкупить «${S.name}» за <b>${fmt(amt)} ₽</b>. «Мы сохраним бренд, слоганы и подозрительные договоры».</p><button class="gd" id="sell">Продать компанию</button><button class="bl" id="keep">Отказаться и продолжить</button></div>`);
  $('sell').onclick=()=>endGame('sold',amt);$('keep').onclick=()=>{bump('declined');S.offerN++;S.rate=Math.min(5,S.rate+.2);news(`${S.name} отказалась от выкупа за ${fmt(amt)} ₽. Инвесторы в восторге от «верности миссии».`,4);S.day++;startDay()}}
 function endGame(t,amt){setTimeout(()=>{try{CAMP.init();const f=S.camp.flags;let id=t==='final'?(S.camp.finalOk===1&&f.honest?'e_final_h':S.camp.finalOk===1?'e_final_s':'e_final_b'):'e_'+t;
- if(t==='final' && S.cityQ){
-   const tl=CITYQ.tally(); if(tl.total>=4){ if(tl.shadow>tl.honest+1) id='e_final_city_shadow'; else if(tl.honest>tl.shadow+1) id='e_final_city_honest'; else id='e_final_city_mix'; }
+ if(t==='final' && S.cityQ && S.cityRep){
+   const tl=CITYQ.tally(); const avg=Math.round(Object.values(S.cityRep).reduce((a,b)=>a+b,0)/6);
+   const rep=S.cityRep, rival=S.cityRival&&S.cityRival.prog||0;
+   if(rival>80) id='e_final_rival_win';
+   else if(avg>=70 && tl.honest>=tl.shadow) id='e_final_utopia';
+   else if(rep.trade>=68 && (S.cityQ.flags.bakeryFranch||0)) id='e_final_trade_empire';
+   else if(rep.media>=70) id='e_final_media_star';
+   else if(rep.out>=68 && rep.civic<45) id='e_final_out_lord';
+   else if(rep.civic<30) id='e_final_civic_fall';
+   else if(tl.total>=4){ if(tl.shadow>tl.honest+1) id='e_final_city_shadow'; else if(tl.honest>tl.shadow+1) id='e_final_city_honest'; else id='e_final_city_mix'; }
  }
  DLG.play([id])}catch(e){}},700);if(t==='sold')bump('sold');if(t==='final')bump('final');S.started=0;const sc=Math.round(mcap()+Math.max(0,S.cash));const M={regulator:['🚔 Приехала проверка. Контору закрыли, слоганы остались на заборе.','var(--rd)',sc],bankrupt:['💸 Банкротство. Кредиторы получили вечность в виде «нет денег».','var(--rd)',sc],sold:['🤝 Компания продана! Вы ушли на пенсию в собственное облако с яхтой.','var(--ac)',amt],final:['🏆 Вы дожили до 30-го дня. Компания — легенда «загробного бизнеса».','var(--gd)',Math.round(sc*CAMP.mul())],fired:['📉 Совет директоров вас уволил: три невыполненных плана подряд. Кабинет остался, вывеска — тоже.','var(--rd)',sc]}[t];
  saveRec(M[0],M[2]);try{localStorage.removeItem('eb_save')}catch(e){}wv('end',`<div class="panel"><h2 style="color:${M[1]};margin-top:0">${M[0]}</h2><div class="big">Итоговый счёт: ${fmt(M[2])} ₽</div><div class="mut">Дней: ${S.day} · клиентов оцифровано: ${S.used.size} · рейтинг: ${S.rate.toFixed(1)} · RP: ${Math.floor(S.rp)}</div><button class="gd" onclick="sessionStorage.setItem('eb_goto','new');location.reload()">▶ Новая игра</button><button class="bl" onclick="location.reload()">Главное меню</button></div>`)}
